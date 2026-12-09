@@ -5,7 +5,7 @@ import './index.css'
 import Layout from './components/Layout.jsx'
 import Home from './components/Home/Home.jsx'
 import About from './components/About/About.jsx'
-
+import BackendMessage from './components/BackendMessage.jsx'
 const router = createBrowserRouter([
   {
     path: '/',
@@ -18,6 +18,10 @@ const router = createBrowserRouter([
       {
         path: 'about',
         element: <About />,
+      },
+      {
+        path: 'backend',
+        element: <BackendMessage />,
       },
     ],
   },
