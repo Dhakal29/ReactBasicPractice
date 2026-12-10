@@ -6,11 +6,20 @@ import Layout from './components/Layout.jsx'
 import Home from './components/Home/Home.jsx'
 import About from './components/About/About.jsx'
 import BackendMessage from './components/BackendMessage.jsx'
+import Auth from './components/Auth/Auth.jsx'
 const router = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
     children: [
+      {
+        path: 'login',
+        element: <Auth key="login" mode="login" />,
+      },
+      {
+        path: 'signup',
+        element: <Auth key="signup" mode="signup" />,
+      },
       {
         path: '',
         element: <Home />,

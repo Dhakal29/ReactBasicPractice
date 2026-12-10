@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+
+export default function Auth({ mode }) {
+  const isSignUp = mode === 'signup'
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const inputClass = 'mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-orange-700 focus:ring-2 focus:ring-orange-200'
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+    const form = event.currentTarget
+    const data = new FormData(form)
+
+    if (isSignUp && data.get('password') !== data.get('confirmPassword')) {
+      setError('Your passwords do not match.')
+      return
+    }
+
+    setMessage('Your form is ready. Account access will be available once authentication is connected.')
+    form.reset()
+  }
+
+  return (
+    <main className="flex flex-1 items-center justify-center bg-orange-50 px-4 py-12 sm:py-16">
+      <section aria-labelledby="auth-heading" className="w-full max-w-md rounded-2xl border border-orange-100 bg-white p-6 text-left shadow-sm sm:p-8">
+        <div className="mb-8 flex rounded-lg bg-orange-50 p-1" aria-label="Account options">
+          <Link to="/login" aria-current={!isSignUp ? 'page' : undefined} className={`flex-1 rounded-md px-4 py-2 text-center text-sm font-medium ${!isSignUp ? 'bg-orange-700 text-white shadow-sm' : 'text-orange-800 hover:bg-orange-100'}`}>
+            Sign in
+          </Link>
+          <Link to="/signup" aria-current={isSignUp ? 'page' : undefined} className={`flex-1 rounded-md px-4 py-2 text-center text-sm font-medium ${isSignUp ? 'bg-orange-700 text-white shadow-sm' : 'text-orange-800 hover:bg-orange-100'}`}>
+            Sign up
+          </Link>
+        </div>
+
+        <h1 id="auth-heading" style={{ color: '#111827', fontSize: '30px', margin: '0 0 8px', letterSpacing: '-0.5px' }}>
+          {isSignUp ? 'Create your account' : 'Welcome back'}
+        </h1>
+        <p className="mb-6 text-sm text-gray-600">
+          {isSignUp ? 'Enter your details to get started.' : 'Sign in with your email and password.'}
+        </p>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {isSignUp && (
+            <div>
+              <label htmlFor="name" className="text-sm font-medium text-gray-800">Full name</label>
+              <input id="name" name="name" autoComplete="name" required className={inputClass} placeholder="Your full name" />
+            </div>
+          )}
+          <div>
+            <label htmlFor="email" className="text-sm font-medium text-gray-800">Email address</label>
+            <input id="email" name="email" type="email" autoComplete="email" required className={inputClass} placeholder="you@example.com" />
+          </div>
+          <div>
+            <label htmlFor="password" className="text-sm font-medium text-gray-800">Password</label>
+            <input id="password" name="password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} minLength={isSignUp ? 8 : undefined} required className={inputClass} aria-describedby={isSignUp ? 'password-hint' : undefined} />
+            {isSignUp && <p id="password-hint" className="mt-2 text-xs text-gray-500">Use at least 8 characters.</p>}
+          </div>
+          {isSignUp && (
+            <div>
+              <label htmlFor="confirm-password" className="text-sm font-medium text-gray-800">Confirm password</label>
+              <input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required className={inputClass} />
+            </div>
+          )}
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {message && <p role="status" className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900">{message}</p>}
+          <button type="submit" className="w-full rounded-lg bg-orange-700 px-5 py-3 font-medium text-white hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300">
+            {isSignUp ? 'Create account' : 'Sign in'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-gray-600">
+          {isSignUp ? 'Already have an account? ' : 'New here? '}
+          <Link to={isSignUp ? '/login' : '/signup'} className="font-medium text-orange-700 hover:underline">
+            {isSignUp ? 'Sign in' : 'Create an account'}
+          </Link>
+        </p>
+      </section>
+    </main>
+  )
+}
