@@ -1,1 +1,2 @@
 fastapi[standard]==0.166.0
+sqlmodel==0.0.50
