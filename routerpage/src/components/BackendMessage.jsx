@@ -68,6 +68,12 @@ export default function BackendMessage() {
       </form>
       {result !== '' && <p>Merged result: {result}</p>}
       {error && <p role="alert">{error}</p>}
+      <img
+        src="http://127.0.0.1:8000/image"
+        alt="Daily achievement"
+        style={{ maxWidth: '10%', height: 'auto' }}
+      />
+
     </section>
   );
 }

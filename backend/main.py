@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-
+from fastapi.responses import FileResponse
+from pathlib import Path
 app = FastAPI()
 
 app.add_middleware(
@@ -32,3 +33,10 @@ class MergeRequest(BaseModel):
 def merge_strings(data: MergeRequest):
     return {"merged": data.first + data.second}
 
+@app.get("/image")
+def get_image():
+    image_path = (
+        Path(__file__).resolve().parent
+        / "daily-achievement-e8c5d8dc-5ece-433a-9986-ea8732502cc0.png"
+    )
+    return FileResponse(image_path, media_type="image/png")
