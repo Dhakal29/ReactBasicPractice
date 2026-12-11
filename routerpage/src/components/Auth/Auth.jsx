@@ -20,30 +20,35 @@ export default function Auth({ mode }) {
       return
     }
 
-    if (!isSignUp) {
-      setMessage('Sign in is not connected yet. You can create an account using Sign up.')
-      return
-    }
-
     setLoading(true)
     try {
-      const response = await fetch('http://127.0.0.1:8000/auth/signup', {
+      const payload = {
+        email: data.get('email').trim(),
+        password: data.get('password'),
+      }
+
+      if (isSignUp) {
+        payload.name = data.get('name').trim()
+      }
+
+      const endpoint = isSignUp ? 'signup' : 'login'
+      const response = await fetch(`http://127.0.0.1:8000/auth/${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: data.get('name').trim(),
-          email: data.get('email').trim(),
-          password: data.get('password'),
-        }),
+        body: JSON.stringify(payload),
       })
       const result = await response.json()
       if (!response.ok) {
         const detail = Array.isArray(result.detail)
           ? result.detail.map((item) => item.msg).join(' ')
           : result.detail
-        throw new Error(detail || 'Could not create your account.')
+        throw new Error(detail || 'Request failed.')
       }
-      setMessage(`Account created for ${result.name}. Your signup has been saved.`)
+      setMessage(
+        isSignUp
+          ? `Account created for ${result.name}.`
+          : `Credentials verified. Welcome, ${result.name}!`,
+      )
       form.reset()
     } catch (err) {
       setError(err.message)
@@ -96,7 +101,7 @@ export default function Auth({ mode }) {
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           {message && <p role="status" className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900">{message}</p>}
           <button type="submit" disabled={loading} className="w-full rounded-lg bg-orange-700 px-5 py-3 font-medium text-white hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-60">
-            {loading ? 'Creating account...' : isSignUp ? 'Create account' : 'Sign in'}
+            {loading ? (isSignUp ? 'Creating account...' : 'Signing in...') : isSignUp ? 'Create account' : 'Sign in'}
           </button>
         </form>
 
