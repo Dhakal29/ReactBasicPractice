@@ -5,9 +5,10 @@ export default function Auth({ mode }) {
   const isSignUp = mode === 'signup'
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
   const inputClass = 'mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-orange-700 focus:ring-2 focus:ring-orange-200'
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
     setMessage('')
@@ -19,8 +20,36 @@ export default function Auth({ mode }) {
       return
     }
 
-    setMessage('Your form is ready. Account access will be available once authentication is connected.')
-    form.reset()
+    if (!isSignUp) {
+      setMessage('Sign in is not connected yet. You can create an account using Sign up.')
+      return
+    }
+
+    setLoading(true)
+    try {
+      const response = await fetch('http://127.0.0.1:8000/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: data.get('name').trim(),
+          email: data.get('email').trim(),
+          password: data.get('password'),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        const detail = Array.isArray(result.detail)
+          ? result.detail.map((item) => item.msg).join(' ')
+          : result.detail
+        throw new Error(detail || 'Could not create your account.')
+      }
+      setMessage(`Account created for ${result.name}. Your signup has been saved.`)
+      form.reset()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -66,8 +95,8 @@ export default function Auth({ mode }) {
           )}
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           {message && <p role="status" className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900">{message}</p>}
-          <button type="submit" className="w-full rounded-lg bg-orange-700 px-5 py-3 font-medium text-white hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300">
-            {isSignUp ? 'Create account' : 'Sign in'}
+          <button type="submit" disabled={loading} className="w-full rounded-lg bg-orange-700 px-5 py-3 font-medium text-white hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300 disabled:opacity-60">
+            {loading ? 'Creating account...' : isSignUp ? 'Create account' : 'Sign in'}
           </button>
         </form>
 
