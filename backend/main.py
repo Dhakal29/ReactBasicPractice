@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 import models
 from database import create_db_and_tables
 from routes.auth import router as auth_router
+from routes.profile import router as profile_router
 
 
 @asynccontextmanager
@@ -17,10 +18,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(profile_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

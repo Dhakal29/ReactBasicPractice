@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth.js'
+import { API_URL } from '../../api.js'
 
 export default function Auth({ mode }) {
   const navigate = useNavigate()
@@ -35,7 +36,8 @@ export default function Auth({ mode }) {
       }
 
       const endpoint = isSignUp ? 'signup' : 'login'
-      const response = await fetch(`http://127.0.0.1:8000/auth/${endpoint}`, {
+      const response = await fetch(`${API_URL}/auth/${endpoint}`, {
+        credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

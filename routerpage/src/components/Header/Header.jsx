@@ -1,7 +1,7 @@
 import {Link,NavLink} from 'react-router-dom'
 import { useAuth } from '../../context/auth.js'
 export default function Header() {
-    const { user, logout } = useAuth()
+    const { user, logout, error } = useAuth()
     return (
         <header className="shadow sticky z-50 top-0">
             <nav className="bg-white border-gray-200 px-4 lg:px-6 py-2.5">
@@ -60,6 +60,7 @@ export default function Header() {
                     </div>
                 </div>
             </nav>
+            {error && <p role="alert" className="bg-orange-50 p-3 text-sm text-red-700">{error}</p>}
         </header>
     );
 }
