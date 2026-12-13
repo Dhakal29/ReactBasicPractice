@@ -1,6 +1,7 @@
-import React from 'react'
 import {Link,NavLink} from 'react-router-dom'
+import { useAuth } from '../../context/auth.js'
 export default function Header() {
+    const { user, logout } = useAuth()
     return (
         <header className="shadow sticky z-50 top-0">
             <nav className="bg-white border-gray-200 px-4 lg:px-6 py-2.5">
@@ -13,6 +14,17 @@ export default function Header() {
                         />
                     </Link>
                     <div className="flex items-center lg:order-2">
+                        {user ? (
+                            <>
+                                <Link to="/profile" className="px-4 py-2 text-sm font-medium text-orange-700 hover:underline">
+                                    {user.name}'s profile
+                                </Link>
+                                <button type="button" onClick={logout} className="rounded-lg bg-orange-700 px-4 py-2 text-sm font-medium text-white hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300">
+                                    Log out
+                                </button>
+                            </>
+                        ) : (
+                            <>
                         <Link
                             to="/login"
                             className="text-gray-800 hover:bg-gray-50 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 focus:outline-none"
@@ -25,6 +37,8 @@ export default function Header() {
                         >
                             Get started
                         </Link>
+                            </>
+                        )}
                     </div>
                     <div
                         className="hidden justify-between items-center w-full lg:flex lg:w-auto lg:order-1"

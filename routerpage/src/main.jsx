@@ -6,7 +6,8 @@ import Layout from './components/Layout.jsx'
 import Home from './components/Home/Home.jsx'
 import About from './components/About/About.jsx'
 import BackendMessage from './components/BackendMessage.jsx'
-import Profile from './components/Profile/Profile.jsx'
+import ProfileRoute from './components/Profile/ProfileRoute.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 import Auth from './components/Auth/Auth.jsx'
 const router = createBrowserRouter([
   {
@@ -35,7 +36,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'profile',
-        element: <Profile />,
+        element: <ProfileRoute />,
       },
     ],
   },
@@ -43,6 +44,8 @@ const router = createBrowserRouter([
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </React.StrictMode>,
 )

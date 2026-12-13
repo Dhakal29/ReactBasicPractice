@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/auth.js'
 
 export default function Auth({ mode }) {
+  const navigate = useNavigate()
+  const { setUser } = useAuth()
   const isSignUp = mode === 'signup'
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -44,11 +47,12 @@ export default function Auth({ mode }) {
           : result.detail
         throw new Error(detail || 'Request failed.')
       }
-      setMessage(
-        isSignUp
-          ? `Account created for ${result.name}.`
-          : `Credentials verified. Welcome, ${result.name}!`,
-      )
+      if (!isSignUp) {
+        setUser({ id: result.id, name: result.name, email: result.email })
+        navigate('/profile', { replace: true })
+        return
+      }
+      setMessage(`Account created for ${result.name}.`)
       form.reset()
     } catch (err) {
       setError(err.message)
