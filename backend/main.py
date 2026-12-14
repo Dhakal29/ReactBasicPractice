@@ -56,3 +56,11 @@ def get_image():
         / "daily-achievement-e8c5d8dc-5ece-433a-9986-ea8732502cc0.png"
     )
     return FileResponse(image_path, media_type="image/png")
+
+@app.get("/products")
+def get_products():
+    return [
+        {"id": 1, "name": "Apple", "price": 100},
+        {"id": 2, "name": "Banana", "price": 60},
+        {"id": 3, "name": "Orange", "price": 120},
+    ]
