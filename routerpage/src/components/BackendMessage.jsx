@@ -1,5 +1,5 @@
 import { useState } from 'react';
-
+import Products from './Products.jsx';
 export default function BackendMessage() {
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
@@ -73,7 +73,7 @@ export default function BackendMessage() {
         alt="Daily achievement"
         style={{ maxWidth: '10%', height: 'auto' }}
       />
-
+      <Products />
     </section>
   );
 }
