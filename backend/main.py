@@ -1,14 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
+from sqlmodel import select, Session
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from fastapi.responses import FileResponse
 from pathlib import Path
 from contextlib import asynccontextmanager
 import models
+from dependencies import CurrentUser, SessionDep
+from models import User
 from database import create_db_and_tables
 from routes.auth import router as auth_router
 from routes.profile import router as profile_router
-
+from schemas import UserResponse
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -64,3 +67,27 @@ def get_products():
         {"id": 2, "name": "Banana", "price": 60},
         {"id": 3, "name": "Orange", "price": 120},
     ]
+@app.get("/users/by-email",response_model=UserResponse)
+def get_user_by_email(
+    email: str,
+    session: SessionDep,
+    current_user: CurrentUser,
+):
+    normalized_email = email.strip().lower()
+
+    # Allow users to access only their own details.
+    if normalized_email != current_user.email.lower():
+        raise HTTPException(
+            status_code=403,
+            detail="You can only view your own account.",
+        )
+
+    user = session.exec(
+        select(User).where(User.email == normalized_email)
+    ).first()
+
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    return user
+
