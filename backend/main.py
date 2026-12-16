@@ -1,4 +1,4 @@
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI,HTTPException,Response,Cookie
 from sqlmodel import select, Session
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -6,6 +6,8 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 from contextlib import asynccontextmanager
 import models
+from typing import Annotated
+
 from dependencies import CurrentUser, SessionDep
 from models import User
 from database import create_db_and_tables
@@ -91,3 +93,22 @@ def get_user_by_email(
 
     return user
 
+@app.post("/cookies/demo")
+def set_demo_cookie(response:Response):
+    response.set_cookie(
+        key="ads_id",
+        value="demo-123",
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=3600,
+        path="/"
+    )
+    return {"message": "Cookie saved"}
+
+
+@app.get("/cookies/demo")
+def read_demo_cookie(
+    ads_id: Annotated[str | None, Cookie()] = None,
+):
+    return {"ads_id": ads_id}

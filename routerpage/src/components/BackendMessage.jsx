@@ -1,11 +1,48 @@
 import { useState } from 'react';
 import Products from './Products.jsx';
+import { API_URL } from '../api.js';
 export default function BackendMessage() {
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
+  const [cookieMessage, setCookieMessage] = useState('');
+  const [cookieError, setCookieError] = useState('');
+
+  async function saveCookie() {
+    setCookieMessage('');
+    setCookieError('');
+    try {
+      const response = await fetch(`${API_URL}/cookies/demo`, {
+        method: 'POST',
+      });
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+      const data = await response.json();
+      console.log('Save cookie:', data);
+      setCookieMessage(data.message);
+    } catch (err) {
+      setCookieError(err.message);
+    }
+  }
+
+  async function readCookie() {
+    setCookieMessage('');
+    setCookieError('');
+    try {
+      const response = await fetch(`${API_URL}/cookies/demo`);
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+      const data = await response.json();
+      console.log('Read cookie:', data);
+      setCookieMessage(data.ads_id === null ? 'No demo cookie found. Click Save Cookie first.' : `Cookie value: ${data.ads_id}`);
+    } catch (err) {
+      setCookieError(err.message);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -74,6 +111,14 @@ export default function BackendMessage() {
         style={{ maxWidth: '10%', height: 'auto' }}
       />
       <Products />
+      <button type="button" onClick={saveCookie}>
+        Save Cookie
+      </button>
+      <button type="button" onClick={readCookie}>
+        Read Cookie
+      </button>
+      {cookieMessage && <p role="status">{cookieMessage}</p>}
+      {cookieError && <p role="alert">{cookieError}</p>}
     </section>
   );
 }
