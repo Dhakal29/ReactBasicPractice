@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import Products from '../Products.jsx'
+import UserLookup from '../UserLookup.jsx'
 export default function Home() {
     return (
         <div className="mx-auto w-full max-w-7xl">
@@ -34,6 +35,7 @@ export default function Home() {
 
             </aside>
             <Products />
+            <UserLookup />
         </div>
     );
 }
